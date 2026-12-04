@@ -160,6 +160,42 @@ function showAlreadySubmittedLock(lessonId, totalScore, maxScore) {
 // ============================================================
 
 // sections: array of { name, score, max, details: [{question, correct, studentAnswer, correctAnswer}] }
+
+// ============================================================
+// GỬI ĐIỂM VỀ SHEET (Góc giáo viên) – chạy song song với Firebase
+// ============================================================
+const DT_SHEET_URL = 'https://script.google.com/macros/s/AKfycbwNvUxqawuF1CsfCmNbACWGQy-cuUydZNQ4qQz70BrIPYUd4SQze2BSPh7cvCx963k3/exec';
+const DT_PA = 'dtpa-kndFF_DfE1Toe6Fa', DT_MV = 'dtmv-JGpuJHYPj3v2XLgx', DT_L4 = 'dt4-7mpOEpAuVrld6SLw', DT_L5 = 'dt5-9fdDSq7BemJ8mh';
+const DT_SHEET_MAP = {
+  prea1_unit0:                 { key: DT_PA, lop: 'Pre-A1', unit: 0, web: 'Unit 0 Bài luyện tập' },
+  prea1_vocabulary_games:      { key: DT_PA, lop: 'Pre-A1', unit: 1, web: 'Vocabulary Fun' },
+  prea1_alphabet_games:        { key: DT_PA, lop: 'Pre-A1', unit: 0, web: 'Alphabet Fun' },
+  prea1_numbers_games:         { key: DT_PA, lop: 'Pre-A1', unit: 0, web: 'Numbers Fun' },
+  class4_u1_homework:          { key: DT_L4, lop: 'Lớp 4', unit: 1, web: 'Bài về nhà Unit 1' },
+  class4_u1_where_are_you_from:{ key: DT_L4, lop: 'Lớp 4', unit: 1, web: 'Bài về nhà Unit 1 Lesson 2' },
+  class5_u1_homework:          { key: DT_L5, lop: 'Lớp 5', unit: 1, web: 'Bài về nhà Unit 1' },
+  class5_u1_all_about_me:      { key: DT_L5, lop: 'Lớp 5', unit: 1, web: 'Bài về nhà Unit 1 Lesson 2' },
+  class5_u2_where_do_you_live: { key: DT_L5, lop: 'Lớp 5', unit: 2, web: 'Bài về nhà Unit 2' },
+  movers_u1_homework:          { key: DT_MV, lop: 'Movers', unit: 1, web: 'Unit 1 Bài luyện tập' },
+  movers_listening_unit1:      { key: DT_MV, lop: 'Movers', unit: 1, web: 'Nghe Unit 1' },
+  movers_u1_comparatives:      { key: DT_MV, lop: 'Movers', unit: 1, web: 'Comparatives' },
+  movers_u1_superlatives:      { key: DT_MV, lop: 'Movers', unit: 1, web: 'Superlatives' },
+  comparatives_superlatives:   { key: DT_MV, lop: 'Movers', unit: 1, web: 'Game So sánh' }
+};
+function sendSectionsToSheet(lessonId, lessonName, sections) {
+  const cfg = DT_SHEET_MAP[lessonId]; if (!cfg) return;
+  const name = getStudentName() || '(chưa nhập tên)';
+  let att = {}; try { att = JSON.parse(localStorage.getItem('dt_sheet_att') || '{}') || {}; } catch (e) {}
+  (sections || []).forEach(s => {
+    if (!s || !s.max) return;
+    const activity = (cfg.web + ' – ' + String(s.name || 'Bài luyện')).slice(0, 90);
+    att[lessonId + '|' + activity] = (att[lessonId + '|' + activity] || 0) + 1;
+    const o = { key: cfg.key, lop: cfg.lop, name, unit: cfg.unit, activity, score: s.score || 0, total: s.max, attempt: att[lessonId + '|' + activity], text: lessonName || cfg.web, time: new Date().toISOString() };
+    try { fetch(DT_SHEET_URL, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(o) }); } catch (e) {}
+  });
+  try { localStorage.setItem('dt_sheet_att', JSON.stringify(att)); } catch (e) {}
+}
+
 async function submitResults(lessonId, lessonName, sections) {
   const studentName = getStudentName();
   if (!studentName) {
@@ -167,6 +203,7 @@ async function submitResults(lessonId, lessonName, sections) {
     return { ok: false, error: 'no-name' };
   }
 
+  sendSectionsToSheet(lessonId, lessonName, sections);
   const totalScore = sections.reduce((sum, s) => sum + (s.score || 0), 0);
   const maxScore = sections.reduce((sum, s) => sum + (s.max || 0), 0);
 
