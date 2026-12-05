@@ -165,7 +165,7 @@ function showAlreadySubmittedLock(lessonId, totalScore, maxScore) {
 // GỬI ĐIỂM VỀ SHEET (Góc giáo viên) – chạy song song với Firebase
 // ============================================================
 const DT_SHEET_URL = 'https://script.google.com/macros/s/AKfycbwNvUxqawuF1CsfCmNbACWGQy-cuUydZNQ4qQz70BrIPYUd4SQze2BSPh7cvCx963k3/exec';
-const DT_PA = 'dtpa-kndFF_DfE1Toe6Fa', DT_MV = 'dtmv-JGpuJHYPj3v2XLgx', DT_L4 = 'dt4-7mpOEpAuVrld6SLw', DT_L5 = 'dt5-9fdDSq7BemJ8mh';
+const DT_PA = 'dtpa-kndFF_DfE1Toe6Fa', DT_MV = 'dtmv-JGpuJHYPj3v2XLgx', DT_L4 = 'dt4-7mpOEpAuVrld6SLw', DT_L5 = 'dt5-9fdDSq7BemJ8mh_W';
 const DT_SHEET_MAP = {
   prea1_unit0:                 { key: DT_PA, lop: 'Pre-A1', unit: 0, web: 'Unit 0 Bài luyện tập' },
   prea1_vocabulary_games:      { key: DT_PA, lop: 'Pre-A1', unit: 1, web: 'Vocabulary Fun' },
